@@ -1,0 +1,2 @@
+population,churn_rate,chosen_model,holdout_auc,holdout_precision,holdout_recall,top_decile_lift,max_single_feature_auc
+4535,0.5215,logistic_regression,0.7684,0.6848,0.8088,1.6,0.7421

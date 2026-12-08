@@ -1,0 +1,64 @@
+{
+  "data": {
+    "users": 10000,
+    "events": 271088,
+    "orders": 6929
+  },
+  "purchase_funnel_conversion": 0.0703,
+  "largest_purchase_funnel_drop_off": {
+    "step": "add_to_cart",
+    "drop_off": 0.7471
+  },
+  "avg_retention": {
+    "d1": 0.2247,
+    "d7": 0.1719,
+    "d30": 0.0742
+  },
+  "rfm_segments": {
+    "Hibernating": 1544,
+    "Promising": 1112,
+    "Champions": 1014,
+    "At Risk": 583
+  },
+  "experiments": [
+    {
+      "scenario": "checkout_redesign",
+      "abs_lift": 0.0146,
+      "p_value": 0.0057,
+      "significant": true
+    },
+    {
+      "scenario": "recommendation_widget",
+      "abs_lift": 0.003,
+      "p_value": 0.5616,
+      "significant": false
+    },
+    {
+      "scenario": "free_shipping_banner",
+      "abs_lift": 0.0118,
+      "p_value": 0.0276,
+      "significant": true
+    }
+  ],
+  "churn_model": {
+    "population": 4535,
+    "churn_rate": 0.5215,
+    "cv_auc": {
+      "logistic_regression": 0.7578,
+      "gradient_boosting": 0.7468
+    },
+    "chosen_model": "logistic_regression",
+    "holdout_auc": 0.7684,
+    "holdout_precision": 0.6848,
+    "holdout_recall": 0.8088,
+    "top_decile_lift": 1.6,
+    "max_single_feature_auc": 0.7421,
+    "suspicious_features": []
+  },
+  "leakage_checks": {
+    "latest_feature_event": "2026-09-30 23:02:36",
+    "feature_events_before_cutoff": true,
+    "label_window_starts_at_cutoff": true
+  },
+  "runtime_seconds": 28.1
+}

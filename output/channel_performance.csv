@@ -1,0 +1,6 @@
+channel,users,buyers,buyer_conversion_rate,repeat_purchase_rate,sessions_per_user,revenue,avg_order_value,clv_60d
+referral,973,489,0.5026,0.4315,12.64,44230.68,51.91,38.93
+email,1470,701,0.4769,0.4308,11.8,63954.01,52.0,38.12
+organic,2985,1299,0.4352,0.3757,10.15,107277.32,50.67,31.49
+paid_search,2467,1031,0.4179,0.3831,9.53,85141.87,51.07,30.52
+social,2105,733,0.3482,0.2933,7.19,53174.44,50.02,22.54

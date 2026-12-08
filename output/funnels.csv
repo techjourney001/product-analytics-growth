@@ -1,0 +1,13 @@
+funnel_name,step_order,step_name,entities,rate_from_start,rate_from_previous,drop_off_from_previous
+new_user_activation,1,signed_up,10000,1.0,,
+new_user_activation,2,viewed_product_7d,9425,0.9425,0.9425,0.0575
+new_user_activation,3,added_to_cart_7d,4653,0.4653,0.4937,0.5063
+new_user_activation,4,purchased_7d,1940,0.194,0.4169,0.5831
+purchase_funnel,1,session_start,98606,1.0,,
+purchase_funnel,2,product_view,79896,0.8103,0.8103,0.1897
+purchase_funnel,3,add_to_cart,20209,0.2049,0.2529,0.7471
+purchase_funnel,4,checkout_start,11084,0.1124,0.5485,0.4515
+purchase_funnel,5,purchase,6929,0.0703,0.6251,0.3749
+search_funnel,1,search,54364,1.0,,
+search_funnel,2,product_view,49062,0.9025,0.9025,0.0975
+search_funnel,3,add_to_cart,12344,0.2271,0.2516,0.7484
