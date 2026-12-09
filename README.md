@@ -58,23 +58,23 @@ All figures come from `output/summary.json` and the CSV files in `output/`.
 
 ### Purchase Funnel
 
-![Purchase funnel](images/funnel.png)
+<img src="images/funnel.png" alt="Purchase funnel" width="600">
 
 ### Conversion by Device
 
-![Device conversion](images/device_conversion.png)
+<img src="images/device_conversion.png" alt="Device conversion" width="400">
 
 ### Retention by Cohort
 
-![Retention](images/retention.png)
+<img src="images/retention.png" alt="Retention" width="600">
 
 ### Value by Channel
 
-![Channel CLV](images/channel_clv.png)
+<img src="images/channel_clv.png" alt="Channel CLV" width="500">
 
 ### Churn Drivers
 
-![Churn features](images/churn_features.png)
+<img src="images/churn_features.png" alt="Churn features" width="500">
 
 The strongest churn signals are how many days a user was active in the last 30 days and how consistently they've been active since signing up.
 

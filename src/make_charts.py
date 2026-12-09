@@ -33,7 +33,7 @@ def funnel_chart() -> None:
     ax.invert_yaxis()
     for bar, rate in zip(bars, f["rate_from_start"]):
         ax.text(bar.get_width(), bar.get_y() + bar.get_height() / 2, f"  {rate:.1%}", va="center")
-    ax.set_title("Purchase funnel: the biggest loss is between product view and cart")
+    ax.set_title("Purchase funnel: biggest loss is view → cart")
     ax.set_xlabel("Sessions")
     ax.set_xlim(0, f["entities"].max() * 1.15)
     fig.tight_layout()
