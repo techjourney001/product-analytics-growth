@@ -110,10 +110,25 @@ Because the data is simulated, these results show the method, not real product f
 
 ## Power BI Report
 
-<!-- TODO: add screenshots of each Power BI page, then delete this comment -->
-<!-- ![Overview](images/01_overview.png) -->
-
 Six pages: Overview, Funnels, Retention, Segments & Channels, Experiments and Churn. The report file is in `powerbi/`.
+
+### Overview
+![Overview](images/01_overview.png)
+
+### Funnels
+![Funnels](images/02_funnels.png)
+
+### Retention
+![Retention](images/03_retention.png)
+
+### Segments & Channels
+![Segments and channels](images/04_segments_channels.png)
+
+### Experiments
+![Experiments](images/05_experiments.png)
+
+### Churn
+![Churn](images/06_churn.png)
 
 ## Project Structure
 
@@ -151,6 +166,14 @@ python -m src.run_pipeline      # generate data and run the full analysis
 
 Then open `powerbi/product_analytics.pbix` and click **Refresh**.
 
+## Troubleshooting (Windows)
+
+| Problem | Fix |
+|---|---|
+| `python` is not recognised | Use `py` instead, e.g. `py -m venv .venv` |
+| `.venv\Scripts\activate` fails with "running scripts is disabled" | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then activate again |
+| Tests are slow | Normal on some machines; the full suite can take 1–2 minutes |
+
 ## Limitations
 
 - The data is synthetic, generated with known behaviour patterns, so findings show the analysis approach rather than real customer behaviour.
@@ -159,4 +182,6 @@ Then open `powerbi/product_analytics.pbix` and click **Refresh**.
 
 ## What I Learned
 
-<!-- TODO: 2–4 honest bullets in your own words -->
+- **Summing rates gives nonsense.** My first retention cards showed over 300%, because Power BI summed daily retention rates across 14 cohorts. Rates need a weighted average, so I wrote DAX measures that weight each cohort by its size.
+- **Conditional formatting depends on the aggregation.** Changing a column from Sum to "Don't summarize" silently removed its colour rules, so I learned to set the aggregation first and format second.
+- **An underpowered test can still look like a win.** The free shipping test came out significant, but its measured lift (1.2pp) was more than double the true effect (0.5pp). A "win" from an underpowered test should be retested, not shipped straight away.
