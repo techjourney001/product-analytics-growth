@@ -1,0 +1,128 @@
+table Sessions
+	lineageTag: 4119938f-520c-528c-ba75-d3557200091f
+
+	/// Number of sessions.
+	measure 'Sessions total' = SUM ( Sessions[sessions] )
+		formatString: #,##0
+		lineageTag: 03c4c54a-27c0-5843-898d-0d75cb0dd7c0
+
+	/// Sessions with a purchase.
+	measure Orders = SUM ( Sessions[purchases] )
+		formatString: #,##0
+		lineageTag: cc06a107-10b7-5a59-be25-453d88d46296
+
+	/// Order value.
+	measure 'Total revenue' = SUM ( Sessions[revenue] )
+		formatString: \£#,##0
+		lineageTag: 6616f4db-3968-507c-8177-c8d4f14b49e7
+
+	/// Revenue divided by orders.
+	measure 'Average order value' = DIVIDE ( [Total revenue], [Orders] )
+		formatString: \£#,##0.00
+		lineageTag: 67d6c279-0548-58bc-aa42-de6ce5d05069
+
+	/// Orders divided by sessions.
+	measure Conversion = DIVIDE ( [Orders], [Sessions total] )
+		formatString: 0.0%
+		lineageTag: fe1b4a78-3df0-53fa-8a93-1f64e4b56213
+
+	/// Sessions with a cart divided by sessions with a product view.
+	measure 'View to cart' = DIVIDE ( SUM ( Sessions[carts] ), SUM ( Sessions[views] ) )
+		formatString: 0.0%
+		lineageTag: 48a92460-7c72-5fce-abb3-e394b7ee0d26
+
+	/// Sessions with a checkout divided by sessions with a cart.
+	measure 'Cart to checkout' = DIVIDE ( SUM ( Sessions[checkouts] ), SUM ( Sessions[carts] ) )
+		formatString: 0.0%
+		lineageTag: 473da990-0e28-5502-9b7b-53cee40effbc
+
+	/// Orders divided by sessions with a checkout.
+	measure 'Checkout to purchase' = DIVIDE ( [Orders], SUM ( Sessions[checkouts] ) )
+		formatString: 0.0%
+		lineageTag: 681dd0a3-35e3-56e5-b276-2c2db372500c
+
+	column date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: d7dbf506-9d28-511b-8701-6f2b89301584
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+	column channel
+		dataType: string
+		lineageTag: ccdefaab-90ee-53e9-aed1-103b9da78377
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = User
+
+	column device
+		dataType: string
+		lineageTag: e9d255d7-5018-5fde-a090-80eb0793f2dc
+		summarizeBy: none
+		sourceColumn: device
+
+		annotation SummarizationSetBy = User
+
+	column sessions
+		dataType: int64
+		lineageTag: 261cbf5d-7578-59c8-8256-5967d44bb6f3
+		summarizeBy: none
+		sourceColumn: sessions
+
+		annotation SummarizationSetBy = User
+
+	column views
+		dataType: int64
+		lineageTag: cc41088f-2235-5fb6-bbbf-5751571aaf60
+		summarizeBy: none
+		sourceColumn: views
+
+		annotation SummarizationSetBy = User
+
+	column carts
+		dataType: int64
+		lineageTag: adb81d4b-1958-50c3-8a3b-6515da278d21
+		summarizeBy: none
+		sourceColumn: carts
+
+		annotation SummarizationSetBy = User
+
+	column checkouts
+		dataType: int64
+		lineageTag: 7e697d70-06ca-5962-bf45-a87056a3c99b
+		summarizeBy: none
+		sourceColumn: checkouts
+
+		annotation SummarizationSetBy = User
+
+	column purchases
+		dataType: int64
+		lineageTag: cc24c290-b2f6-5a5f-a0bf-b72c64850d82
+		summarizeBy: none
+		sourceColumn: purchases
+
+		annotation SummarizationSetBy = User
+
+	column revenue
+		dataType: double
+		formatString: \£#,##0.00
+		lineageTag: 56f4f1f5-eea6-534e-b032-f12d385212dd
+		summarizeBy: none
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = User
+
+	partition Sessions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "model\\fact_session_day.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Headers, {"date", "channel", "device", "sessions", "views", "carts", "checkouts", "purchases", "revenue"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"date", type date}, {"channel", type text}, {"device", type text}, {"sessions", Int64.Type}, {"views", Int64.Type}, {"carts", Int64.Type}, {"checkouts", Int64.Type}, {"purchases", Int64.Type}, {"revenue", type number}}, "en-GB"),
+				    Labels = Table.TransformColumns(Typed, {{"channel", each Text.Upper(Text.Start(_, 1)) & Text.Replace(Text.Middle(_, 1), "_", " "), type text}, {"device", each Text.Upper(Text.Start(_, 1)) & Text.Replace(Text.Middle(_, 1), "_", " "), type text}})
+				in
+				    Labels

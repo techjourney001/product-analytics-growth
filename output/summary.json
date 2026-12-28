@@ -40,6 +40,18 @@
       "significant": true
     }
   ],
+  "device_gap": {
+    "desktop": 0.0934,
+    "mobile": 0.0545,
+    "gap": 0.0388,
+    "ci_low": 0.0354,
+    "ci_high": 0.0422
+  },
+  "assumptions": {
+    "gross_margin": 0.35,
+    "contact_cost": 0.5,
+    "save_rate": 0.1
+  },
   "churn_model": {
     "population": 4535,
     "churn_rate": 0.5215,
@@ -60,5 +72,5 @@
     "feature_events_before_cutoff": true,
     "label_window_starts_at_cutoff": true
   },
-  "runtime_seconds": 28.1
+  "runtime_seconds": 41.7
 }

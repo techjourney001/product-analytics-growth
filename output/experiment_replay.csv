@@ -1,0 +1,4 @@
+scenario,true_effect,win_rate,avg_lift_when_winning,exaggeration
+checkout_redesign,0.015,0.8042,0.0169,1.13
+recommendation_widget,0.0,0.0238,0.0121,
+free_shipping_banner,0.005,0.1574,0.013,2.6

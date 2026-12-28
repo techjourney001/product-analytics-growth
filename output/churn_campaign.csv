@@ -1,0 +1,9 @@
+ranked_by,share_contacted,customers,churn_rate,margin_saved,contact_cost,net_value
+highest churn risk,0.1,113,0.8319,9.23,56.5,-47.27
+highest churn risk,0.2,226,0.8097,20.19,113.0,-92.81
+highest churn risk,0.5,567,0.7037,85.51,283.5,-197.99
+highest churn risk,1.0,1134,0.5212,194.05,567.0,-372.95
+highest expected value,0.1,113,0.5487,90.45,56.5,33.95
+highest expected value,0.2,226,0.5487,139.8,113.0,26.8
+highest expected value,0.5,567,0.4339,194.05,283.5,-89.45
+highest expected value,1.0,1134,0.5212,194.05,567.0,-372.95

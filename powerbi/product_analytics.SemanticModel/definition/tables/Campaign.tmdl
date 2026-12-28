@@ -1,0 +1,53 @@
+table Campaign
+	lineageTag: 4c9454be-2aca-5009-b8e9-161454d6a5bb
+
+	/// Margin saved less contact cost, for one group size.
+	measure 'Net value' = SUM ( Campaign[net_value] )
+		formatString: +\£#,##0;-\£#,##0
+		lineageTag: 83956f2f-7e84-50a9-a529-6d1996ebac59
+
+	column ranked_by
+		dataType: string
+		lineageTag: 43e3f6f3-6302-51b2-b5c9-a2cfcc46d0c5
+		summarizeBy: none
+		sourceColumn: ranked_by
+
+		annotation SummarizationSetBy = User
+
+	column share_contacted
+		dataType: double
+		formatString: 0%
+		lineageTag: 5ae1526d-1e08-50ba-a556-37e5e677f13b
+		summarizeBy: none
+		sourceColumn: share_contacted
+
+		annotation SummarizationSetBy = User
+
+	column customers
+		dataType: int64
+		lineageTag: 5326fb57-62d2-5372-adbc-8320b4c8f054
+		summarizeBy: none
+		sourceColumn: customers
+
+		annotation SummarizationSetBy = User
+
+	column net_value
+		dataType: double
+		formatString: +\£#,##0;-\£#,##0
+		lineageTag: 38b8fcf9-0e66-5c88-a5b5-aa59891f0a9d
+		summarizeBy: none
+		sourceColumn: net_value
+
+		annotation SummarizationSetBy = User
+
+	partition Campaign = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "churn_campaign.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Headers, {"ranked_by", "share_contacted", "customers", "net_value"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"ranked_by", type text}, {"share_contacted", type number}, {"customers", Int64.Type}, {"net_value", type number}}, "en-GB"),
+				    Labels = Table.TransformColumns(Typed, {{"ranked_by", each Text.Upper(Text.Start(_, 1)) & Text.Replace(Text.Middle(_, 1), "_", " "), type text}})
+				in
+				    Labels

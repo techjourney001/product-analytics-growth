@@ -1,0 +1,22 @@
+table Device
+	lineageTag: 265f3a50-7caf-5190-867e-c1c6a0334b99
+
+	column device
+		dataType: string
+		lineageTag: c44c29e8-0fc6-5ec6-84bc-7c37da4c69f1
+		summarizeBy: none
+		sourceColumn: device
+
+		annotation SummarizationSetBy = User
+
+	partition Device = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "model\\dim_device.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Headers, {"device"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"device", type text}}, "en-GB"),
+				    Labels = Table.TransformColumns(Typed, {{"device", each Text.Upper(Text.Start(_, 1)) & Text.Replace(Text.Middle(_, 1), "_", " "), type text}})
+				in
+				    Labels

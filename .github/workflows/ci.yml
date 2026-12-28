@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt ruff==0.17.8
+      - run: ruff check .
+      - run: pytest -v
+      - name: Full run, and check that the published results can be reproduced
+        run: |
+          python -m src.run_pipeline
+          python -m src.check_results

@@ -84,6 +84,16 @@ def test_stickiness_ordering(small_data):
     assert (s["dau"] <= s["wau"]).all() and (s["wau"] <= s["mau"]).all()
 
 
+def test_power_bi_facts_match_the_metric_layer(small_data):
+    facts, sessions = run("fact_user", small_data), run("fact_session_day", small_data)
+    channels = run("channel_performance", small_data).set_index("channel").sort_index()
+    grouped = facts.groupby("channel")
+    assert (grouped["is_buyer"].sum() == channels["buyers"]).all()
+    assert (grouped["revenue_60d"].mean() - channels["clv_60d"]).abs().max() < 0.01
+    assert sessions["revenue"].sum() == pytest.approx(small_data["orders"]["order_value"].sum(), abs=1)
+    assert sessions["purchases"].sum() == len(small_data["orders"])
+
+
 # ---------- Experiments ----------
 
 def test_sample_size_matches_hand_calculation():

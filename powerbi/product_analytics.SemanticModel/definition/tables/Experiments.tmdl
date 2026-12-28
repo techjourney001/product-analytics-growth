@@ -1,0 +1,74 @@
+table Experiments
+	lineageTag: 6a9936db-8ed5-58a6-9747-35a463c23597
+
+	column scenario
+		dataType: string
+		lineageTag: ec091e7d-4c63-577c-8746-26357d31d3fd
+		summarizeBy: none
+		sourceColumn: scenario
+
+		annotation SummarizationSetBy = User
+
+	column abs_lift
+		dataType: double
+		formatString: +0.0%;-0.0%
+		lineageTag: 844e97ae-8923-5c37-a1d8-d6f3d084bea9
+		summarizeBy: none
+		sourceColumn: abs_lift
+
+		annotation SummarizationSetBy = User
+
+	column ci_low
+		dataType: double
+		formatString: +0.0%;-0.0%
+		lineageTag: 82d3b28c-218c-5562-a75a-812301542d97
+		summarizeBy: none
+		sourceColumn: ci_low
+
+		annotation SummarizationSetBy = User
+
+	column ci_high
+		dataType: double
+		formatString: +0.0%;-0.0%
+		lineageTag: dce50445-ab64-5e8c-a1ba-3b23854b916f
+		summarizeBy: none
+		sourceColumn: ci_high
+
+		annotation SummarizationSetBy = User
+
+	column p_value
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 6e148967-9601-5025-8db0-1162215f422b
+		summarizeBy: none
+		sourceColumn: p_value
+
+		annotation SummarizationSetBy = User
+
+	column decision
+		dataType: string
+		lineageTag: 2ddd722e-4b8d-5bdf-bf5e-8b14833f8512
+		summarizeBy: none
+		sourceColumn: decision
+
+		annotation SummarizationSetBy = User
+
+	column reason
+		dataType: string
+		lineageTag: 128623ee-1177-53aa-b078-936d8f4a46f4
+		summarizeBy: none
+		sourceColumn: reason
+
+		annotation SummarizationSetBy = User
+
+	partition Experiments = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "experiment_calls.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Headers, {"scenario", "abs_lift", "ci_low", "ci_high", "p_value", "decision", "reason"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"scenario", type text}, {"abs_lift", type number}, {"ci_low", type number}, {"ci_high", type number}, {"p_value", type number}, {"decision", type text}, {"reason", type text}}, "en-GB"),
+				    Labels = Table.TransformColumns(Typed, {{"scenario", each Text.Upper(Text.Start(_, 1)) & Text.Replace(Text.Middle(_, 1), "_", " "), type text}})
+				in
+				    Labels

@@ -1,0 +1,36 @@
+table Opportunity
+	lineageTag: 071819b7-df2e-548e-aa93-76f77526d7c7
+
+	/// Extra revenue if mobile matched desktop at this step. Steps overlap, so do not add them.
+	measure 'Revenue at stake' = SUM ( Opportunity[extra_revenue] )
+		formatString: \£#,##0
+		lineageTag: 94d7c2ae-bbc4-55a0-8a01-b8dab2667c67
+
+	column step
+		dataType: string
+		lineageTag: 930b7f11-eadd-5abe-851f-db3aee4779f1
+		summarizeBy: none
+		sourceColumn: step
+
+		annotation SummarizationSetBy = User
+
+	column extra_revenue
+		dataType: double
+		formatString: \£#,##0
+		lineageTag: 493e1242-6a1d-52de-bb0c-9f3084a2ef79
+		summarizeBy: none
+		sourceColumn: extra_revenue
+
+		annotation SummarizationSetBy = User
+
+	partition Opportunity = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "opportunity_sizing.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Headers, {"step", "extra_revenue"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"step", type text}, {"extra_revenue", type number}}, "en-GB"),
+				    Labels = Table.TransformColumns(Typed, {{"step", each Text.Upper(Text.Start(_, 1)) & Text.Replace(Text.Middle(_, 1), "_", " "), type text}})
+				in
+				    Labels

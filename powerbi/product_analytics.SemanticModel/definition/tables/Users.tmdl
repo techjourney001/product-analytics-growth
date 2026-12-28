@@ -1,0 +1,105 @@
+table Users
+	lineageTag: 02cde441-5061-5f36-b645-30183180bfbb
+
+	/// Users who signed up.
+	measure 'New users' = COUNTROWS ( Users )
+		formatString: #,##0
+		lineageTag: fcb16187-6085-5d18-b921-88e9efe47801
+
+	/// Users with at least one order.
+	measure Buyers = SUM ( Users[is_buyer] )
+		formatString: #,##0
+		lineageTag: b0ce3df0-614c-5f1a-8909-17cedf6f729a
+
+	/// Buyers divided by users. Correct at every level, totals included.
+	measure 'Buyer rate' = DIVIDE ( [Buyers], [New users] )
+		formatString: 0.0%
+		lineageTag: 8aae7f9e-bec3-5856-8e1d-16845e5eac4d
+
+	/// Buyers with two or more orders divided by all buyers.
+	measure 'Repeat rate' = DIVIDE ( SUM ( Users[is_repeat_buyer] ), [Buyers] )
+		formatString: 0.0%
+		lineageTag: 4da48e05-ea7a-5f04-a484-14b341bfc316
+
+	/// Revenue in the first 60 days divided by all users of the group.
+	measure '60-day value per user' = DIVIDE ( SUM ( Users[revenue_60d] ), [New users] )
+		formatString: \£#,##0.00
+		lineageTag: 6ea29f82-a7a0-5cfa-b889-847f99a33fdb
+
+	column user_id
+		dataType: int64
+		lineageTag: 456080ba-a900-57f5-892a-658265e2626e
+		summarizeBy: none
+		sourceColumn: user_id
+
+		annotation SummarizationSetBy = User
+
+	column signup_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 9fc0ffbe-5b28-518b-97ab-2a84cd64a95e
+		summarizeBy: none
+		sourceColumn: signup_date
+
+		annotation SummarizationSetBy = User
+
+	column channel
+		dataType: string
+		lineageTag: e8163648-a0e0-5ef3-a3cc-bce476f902b9
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = User
+
+	column device
+		dataType: string
+		lineageTag: 1c222deb-7007-55a5-a9fd-9e6ff049c359
+		summarizeBy: none
+		sourceColumn: device
+
+		annotation SummarizationSetBy = User
+
+	column is_buyer
+		dataType: int64
+		lineageTag: e82b8d64-d09a-57ec-8d36-653cd69cd95e
+		summarizeBy: none
+		sourceColumn: is_buyer
+
+		annotation SummarizationSetBy = User
+
+	column is_repeat_buyer
+		dataType: int64
+		lineageTag: c14bb744-1d33-5915-adf7-d45fa80be31a
+		summarizeBy: none
+		sourceColumn: is_repeat_buyer
+
+		annotation SummarizationSetBy = User
+
+	column revenue_60d
+		dataType: double
+		formatString: \£#,##0.00
+		lineageTag: e845a644-ba86-51aa-b7e1-8a8e208ae34c
+		summarizeBy: none
+		sourceColumn: revenue_60d
+
+		annotation SummarizationSetBy = User
+
+	column segment
+		dataType: string
+		lineageTag: 6548e7b0-855e-5fd0-9ce7-f5879d682229
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = User
+
+	partition Users = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "model\\fact_user.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Headers, {"user_id", "signup_date", "channel", "device", "is_buyer", "is_repeat_buyer", "revenue_60d", "segment"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"user_id", Int64.Type}, {"signup_date", type date}, {"channel", type text}, {"device", type text}, {"is_buyer", Int64.Type}, {"is_repeat_buyer", Int64.Type}, {"revenue_60d", type number}, {"segment", type text}}, "en-GB"),
+				    Labels = Table.TransformColumns(Typed, {{"channel", each Text.Upper(Text.Start(_, 1)) & Text.Replace(Text.Middle(_, 1), "_", " "), type text}, {"device", each Text.Upper(Text.Start(_, 1)) & Text.Replace(Text.Middle(_, 1), "_", " "), type text}})
+				in
+				    Labels

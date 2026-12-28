@@ -131,7 +131,7 @@ def train_and_evaluate(df: pd.DataFrame, seed: int = 42) -> dict:
 
     return {
         "metrics": {
-            "population": int(len(df)),
+            "population": len(df),
             "churn_rate": round(float(y.mean()), 4),
             "cv_auc": {k: round(v, 4) for k, v in cv_auc.items()},
             "chosen_model": best_name,

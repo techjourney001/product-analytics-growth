@@ -1,0 +1,23 @@
+relationship 159e27d2-eccb-5c49-b306-38f139658429
+	fromColumn: Users.channel
+	toColumn: Channel.channel
+
+relationship d780f62c-d879-5653-8b1e-ac1601551a87
+	fromColumn: Users.device
+	toColumn: Device.device
+
+relationship dfff6220-f3f6-5245-9bfc-bf9fd71399bd
+	fromColumn: Sessions.channel
+	toColumn: Channel.channel
+
+relationship 1974d3ca-997a-5350-b587-030da1c53e7d
+	fromColumn: Sessions.device
+	toColumn: Device.device
+
+relationship 3d2e2018-f5d5-56d9-b5e4-894cb4ff7410
+	fromColumn: Users.signup_date
+	toColumn: Dates.date
+
+relationship 05d46c2c-2ca2-57ba-89fc-850541c91699
+	fromColumn: Sessions.date
+	toColumn: Dates.date

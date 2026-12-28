@@ -11,8 +11,8 @@ import time
 
 import pandas as pd
 
-from src import churn, database, experiments, generate_data, make_charts
-from src.config import OUTPUT_DIR, RAW_DIR
+from src import churn, database, decisions, experiments, generate_data, make_charts
+from src.config import CHURN_CUTOFF, DATA_END, OUTPUT_DIR, RAW_DIR, SIGNUP_START
 
 SQL_OUTPUTS = ["daily_metrics", "stickiness", "channel_performance", "funnels",
                "funnel_by_segment", "retention", "rfm"]
@@ -28,6 +28,25 @@ def add_funnel_rates(funnels: pd.DataFrame) -> pd.DataFrame:
     return funnels
 
 
+def write_model(rfm: pd.DataFrame) -> None:
+    """Star schema for Power BI: two fact tables and three dimensions."""
+    folder = OUTPUT_DIR / "model"
+    folder.mkdir(exist_ok=True)
+    fact_user = database.run_sql("fact_user").merge(rfm[["user_id", "segment"]], on="user_id", how="left")
+    fact_user["segment"] = fact_user["segment"].fillna("Never bought")
+    dates = pd.date_range(SIGNUP_START, DATA_END)
+    tables = {
+        "fact_user": fact_user,
+        "fact_session_day": database.run_sql("fact_session_day"),
+        "dim_channel": fact_user[["channel"]].drop_duplicates().sort_values("channel"),
+        "dim_device": fact_user[["device"]].drop_duplicates().sort_values("device"),
+        "dim_date": pd.DataFrame({"date": dates.strftime("%Y-%m-%d"), "month": dates.strftime("%b %Y"),
+                                  "month_order": dates.year * 100 + dates.month}),
+    }
+    for name, df in tables.items():
+        df.to_csv(folder / f"{name}.csv", index=False)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-generate", action="store_true")
@@ -36,23 +55,23 @@ def main() -> None:
     start = time.perf_counter()
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    if not args.skip_generate:
-        print("1/6 Generating synthetic data ...")
+    if not (args.skip_generate and (RAW_DIR / "events.csv").exists()):
+        print("1/7 Generating synthetic data ...")
         generate_data.write(*generate_data.simulate(args.users))
-    print("2/6 Loading data into SQLite ...")
+    print("2/7 Loading data into SQLite ...")
     database.load()
 
-    print("3/6 Running SQL metrics ...")
+    print("3/7 Running SQL metrics ...")
     results = {name: database.run_sql(name) for name in SQL_OUTPUTS}
     results["funnels"] = add_funnel_rates(results["funnels"])
     for name, df in results.items():
         df.to_csv(OUTPUT_DIR / f"{name}.csv", index=False)
 
-    print("4/6 Analysing A/B tests ...")
+    print("4/7 Analysing A/B tests ...")
     exp = experiments.run()
     exp.to_csv(OUTPUT_DIR / "experiments.csv", index=False)
 
-    print("5/6 Training churn model ...")
+    print("5/7 Training churn model ...")
     users = pd.read_csv(RAW_DIR / "users.csv")
     events = pd.read_csv(RAW_DIR / "events.csv")
     orders = pd.read_csv(RAW_DIR / "orders.csv")
@@ -62,12 +81,26 @@ def main() -> None:
     model["feature_importance"].to_csv(OUTPUT_DIR / "churn_feature_importance.csv", index_label="feature")
     headline = {k: v for k, v in model["metrics"].items() if not isinstance(v, (dict, list))}
     pd.DataFrame([headline]).to_csv(OUTPUT_DIR / "churn_model_metrics.csv", index=False)
-    users.to_csv(OUTPUT_DIR / "users.csv", index=False)
 
-    print("6/6 Creating charts ...")
+    print("6/7 Sizing the decisions ...")
+    steps = decisions.session_steps(users, events)
+    gap = decisions.device_gap(steps)
+    decision_tables = {
+        "opportunity_sizing": decisions.opportunity_sizing(steps, orders),
+        "channel_value": decisions.channel_value(users, orders),
+        "experiment_calls": decisions.experiment_calls(exp),
+        "experiment_replay": decisions.replay_experiments(),
+        "churn_campaign": decisions.churn_campaign(model["scores"], orders, CHURN_CUTOFF),
+    }
+    for name, df in decision_tables.items():
+        df.to_csv(OUTPUT_DIR / f"{name}.csv", index=False)
+
+    write_model(results["rfm"])
+
+    print("7/7 Creating charts ...")
     make_charts.main()
 
-    # Headline numbers for the README and CV
+    # Headline numbers for the README
     funnels = results["funnels"]
     purchase = funnels[funnels["funnel_name"] == "purchase_funnel"]
     worst = purchase.loc[purchase["drop_off_from_previous"].idxmax()]
@@ -85,6 +118,9 @@ def main() -> None:
         },
         "rfm_segments": {k: int(v) for k, v in rfm.items()},
         "experiments": exp[["scenario", "abs_lift", "p_value", "significant"]].to_dict(orient="records"),
+        "device_gap": gap,
+        "assumptions": {"gross_margin": decisions.GROSS_MARGIN, "contact_cost": decisions.CONTACT_COST,
+                        "save_rate": decisions.SAVE_RATE},
         "churn_model": model["metrics"],
         "leakage_checks": checks,
         "runtime_seconds": round(time.perf_counter() - start, 1),

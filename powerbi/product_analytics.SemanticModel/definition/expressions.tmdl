@@ -1,0 +1,6 @@
+/// Folder that holds the result files. Change it to your own copy.
+expression DataFolder = "C:\Projects\product-analytics-growth\output\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 12f40f6d-a7b0-55a1-b1c7-4e218588f5a3
+
+	annotation PBI_ResultType = Text
+

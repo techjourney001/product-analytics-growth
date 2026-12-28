@@ -1,0 +1,17 @@
+{
+  "name": "Portfolio",
+  "dataColors": [
+    "#257de0",
+    "#f47230",
+    "#00b894",
+    "#f2a600",
+    "#ee7fac",
+    "#008a17"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#191919",
+  "tableAccent": "#1F3A5F",
+  "good": "#0aac23",
+  "bad": "#dc3c3d",
+  "neutral": "#fbb315"
+}

@@ -1,0 +1,41 @@
+table Dates
+	lineageTag: 727873dd-16fb-50f0-b994-7660d439372c
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: 33b3aafa-8d17-5878-9610-1e2de5a7856c
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+	column month
+		dataType: string
+		lineageTag: f80f8316-e625-5584-9c27-ff8fd46f7f08
+		summarizeBy: none
+		sourceColumn: month
+		sortByColumn: month_order
+
+		annotation SummarizationSetBy = User
+
+	column month_order
+		dataType: int64
+		lineageTag: 2b2c81c4-70d6-50c7-a760-572a96ac1af7
+		summarizeBy: none
+		sourceColumn: month_order
+
+		annotation SummarizationSetBy = User
+
+	partition Dates = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "model\\dim_date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Headers, {"date", "month", "month_order"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"date", type date}, {"month", type text}, {"month_order", Int64.Type}}, "en-GB")
+				in
+				    Typed

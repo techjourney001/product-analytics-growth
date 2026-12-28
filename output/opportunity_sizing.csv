@@ -1,0 +1,4 @@
+step,mobile_rate,desktop_rate,extra_orders,extra_revenue,extra_margin
+view_to_cart,0.2204,0.3008,1166,59555,20844
+checkout_to_purchase,0.5552,0.7007,838,42771,14970
+cart_to_checkout,0.5491,0.5478,-8,-398,-139

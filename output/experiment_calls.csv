@@ -1,0 +1,4 @@
+scenario,abs_lift,ci_low,ci_high,p_value,srm_p_value,decision,reason
+checkout_redesign,0.0146,0.0043,0.0249,0.0057,0.89,Ship,"Significant, and in line with the effect the test was sized for"
+recommendation_widget,0.003,-0.0071,0.0131,0.5616,0.0808,Do not ship,No effect of the planned size was found
+free_shipping_banner,0.0118,0.0013,0.0222,0.0276,0.8222,Retest,"Lift is below the planned effect, so the test is too small to size it"
