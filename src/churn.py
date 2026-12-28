@@ -142,6 +142,8 @@ def train_and_evaluate(df: pd.DataFrame, seed: int = 42) -> dict:
             "max_single_feature_auc": round(float(feature_aucs.iloc[0]), 4),
             "suspicious_features": suspicious,
         },
-        "feature_importance": importance.sort_values(ascending=False).round(4).rename("importance"),
+        # Equal values are put in name order, so the file is the same on every machine
+        "feature_importance": (importance.round(4).sort_index().sort_values(ascending=False, kind="stable")
+                               .rename("importance")),
         "scores": scores,
     }
